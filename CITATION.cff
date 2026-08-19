@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software and the paper."
+title: "Signal-Invariance Criterion"
+abstract: >-
+  Measure whether a statistic computed on a trade sequence can be published
+  without revealing the rule that generated the trades, and bound what an
+  adversary could infer from it.
+type: software
+authors:
+  - family-names: Boutgajouft
+    given-names: Sofiane
+    email: contact@orgaxtech.com
+version: 1.0.0
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/SofianeBoutgajouft/signal-invariance"
+keywords:
+  - quantitative finance
+  - disclosure
+  - due diligence
+  - information theory
+preferred-citation:
+  type: article
+  title: "Auditing a Black-Box Trading Strategy Without Exposing It"
+  authors:
+    - family-names: Boutgajouft
+      given-names: Sofiane
+  year: 2026
+  notes: "Working paper"
