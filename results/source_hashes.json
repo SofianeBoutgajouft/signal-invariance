@@ -1,0 +1,22 @@
+{
+  "examples\\quickstart.py": "8827261eea0df89f717433269aa797a34afc35d4cae6ac7905bdd6919f26ae01",
+  "experiments\\audit_candidates.py": "8ead23f20fc15813165ebd95cd37402535309aef8ab3b17b8c4c1ad3d6837c03",
+  "experiments\\audit_n2_json.py": "7c5497cbe8565009976a7adce82aaae4faee7d55f3fc62a9a743f69a4a1c7e37",
+  "experiments\\n2_signal_invariance.py": "0223c04958023bac06b5043a846330b5b9f44ed41a2de32f2f05b8ab9ddbd05c",
+  "experiments\\run_all.py": "a732a31b1027e35335d33427188ed5dc5f81d7a69b4d4e553258f5f10e447c40",
+  "inputs\\candidates\\N1\\main.py": "c2b4b420cabf72e518cc2675b1aa0d003a6dabdae033a4ee1c8f09bf8a15b032",
+  "inputs\\candidates\\N2\\main.py": "0488794d6fce76fb3480e695fe5726ead0f61f3b6a4610902f5a1371f2b92cb6",
+  "inputs\\candidates\\N3\\main.py": "b552101da76a3a075dcc4cd17efcf85cac6e3cbe91be82a2e328dc0b55aef01a",
+  "inputs\\candidates\\N4\\main.py": "6c455ec08a6240fb27563d334b12f877e37297277bd65b128843d27dc73bec49",
+  "inputs\\candidates\\N5\\main.py": "f554bde97ae27b8c6307384b550f1ecfd6b45a823aae5c5552cb7667384fe954",
+  "legacy\\core_v1.py": "1165fddcbfd70a52a63b4131abd2372756a87cfadea5021fc10e82d3ed07731a",
+  "legacy\\test_core_v1.py": "5a5f89427cf54c470cc2aed64c428269707c5c6c023263a0e180a61fe9712070",
+  "sic\\__init__.py": "9fbe77769f2fd3fac851b44f3993284920e51c38cf77390ca2b71f3ca3886309",
+  "sic\\core.py": "7fdc2dfaa4bd2dc181f99ae256f6ab752d93034376110dbe6dc573170fc2ba09",
+  "sic\\original_metrics.py": "f453e298237bccd9a7ad2f194c0ecdbf3e6b8a3fd8d9a00ebb892b63d77d3d89",
+  "sic\\reference_v1.py": "1165fddcbfd70a52a63b4131abd2372756a87cfadea5021fc10e82d3ed07731a",
+  "tests\\test_core.py": "5c991dc08076d42e42d75e5a82e390e87da4ae65075bc5e2301cb762b99cc99f",
+  "tests\\test_experiments.py": "c8df8c8f286aae8b9f45ee70c3286008b144e9f1e7da0233316a13332216bf53",
+  "tests\\test_formal_checks.py": "2fa4c9b773653d14f2ec3828d30378f016b84b926566befe4f21698a2a4e407c",
+  "tests\\test_original_metrics.py": "1b7fd5ca2b67469d12fcbd92380ed66ddc869b9b7f3782f05b7cf9ab794e6f8a"
+}

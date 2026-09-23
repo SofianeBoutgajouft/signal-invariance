@@ -1,106 +1,119 @@
-"""Tests. Run: python tests/test_core.py"""
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import numpy as np, sic
+import math
+import unittest
+import numpy as np
+from sic import *
+from sic.core import stat_target, stat_continuous_share
 
-def synth(rr, win, n=400, seed=0, breakeven=False, continuous=0.0):
-    rng = np.random.default_rng(seed)
-    r = np.where(rng.random(n) < win, rr, -1.0)
-    if breakeven:
-        m = rng.random(n) < 0.15
-        r[m] = 0.0
-    if continuous:
-        m = rng.random(n) < continuous
-        r[m] = rng.normal(0, 0.5, m.sum())
-    return r
 
-def build(rr_values=(1.0, 2.0, 3.0), win_values=(0.25, 0.35, 0.45, 0.55)):
-    seqs = {}
-    for i, w in enumerate(win_values):
-        for rr in rr_values:
-            seqs[(f"sig{i}", f"rr{rr}")] = [
-                synth(rr, w, seed=100*i + int(rr*10) + k) for k in range(3)]
-    return sic.Design(seqs)
+class RevisionTests(unittest.TestCase):
+    def design(self, values=(0.,1.), reps=8):
+        return Design({(str(s),'a'): [np.full(50,v) for _ in range(reps)] for s,v in enumerate(values)})
 
-def test_design_shape():
-    d = build()
-    assert len(d.signals) == 4 and len(d.architectures) == 3
+    def test_plain_lists_are_histories(self):
+        d=Design({('s0','a'):[1.,2.,3.],('s1','a'):[2.,3.,4.]})
+        self.assertEqual(len(d.cells[('s0','a')]),1)
 
-def test_reward_risk_is_invariant():
-    rep = sic.measure(build(), attackers=False)
-    rr = next(r for r in rep.results if r.name == "reward_risk")
-    assert rr.signal_spread < sic.SAFE_SPREAD, rr.signal_spread
-    assert rr.architecture_spread > 0.1, rr.architecture_spread
-    assert rr.verdict == "publishable"
+    def test_incomplete_design_rejected(self):
+        with self.assertRaises(ValueError):
+            Design({('s0','a'):np.zeros(50),('s1','b'):np.zeros(50)})
 
-def test_win_rate_leaks():
-    rep = sic.measure(build(), attackers=False)
-    w = next(r for r in rep.results if r.name == "win_rate")
-    assert w.signal_spread > 0.01, w.signal_spread
-    assert w.verdict == "leaks"
+    def test_raw_missing_rejected(self):
+        with self.assertRaises(ValueError): self.design((np.nan,1.))
 
-def test_partition_is_not_trivial():
-    rep = sic.measure(build(), attackers=False)
-    assert len(rep.publishable) >= 2, rep.publishable
-    assert len(rep.leaking) >= 2, rep.leaking
+    def test_short_history_rejected(self):
+        with self.assertRaises(ValueError): Design({('s0','a'):[1.],('s1','a'):[1.,2.]})
 
-def test_breakeven_detected_and_invariant():
-    seqs = {}
-    for i, w in enumerate((0.3, 0.4, 0.5)):
-        for be in (False, True):
-            seqs[(f"sig{i}", f"be{int(be)}")] = [
-                synth(2.0, w, seed=7*i+k, breakeven=be) for k in range(3)]
-    rep = sic.measure(sic.Design(seqs), attackers=False)
-    z = next(r for r in rep.results if r.name == "atom_at_zero")
-    assert z.signal_spread < sic.SAFE_SPREAD
-    assert z.architecture_spread > 0.1
+    def test_no_privacy_verdict(self):
+        r=measure(self.design((1.,1.)),{'constant':lambda r:r[0]}, independent_replicates=True, permutations=39)
+        self.assertEqual(r['statistics'][0]['status'],'no_difference_detected_not_a_guarantee')
+        self.assertNotIn('publishable',r)
 
-def test_capacity_bound_monotone():
-    prev = -1
-    for snr in (0, 0.1, 1, 4, 25):
-        i = sic.capacity_bound(np.sqrt(snr), 1.0)
-        assert i >= prev; prev = i
-    assert sic.capacity_bound(0.0, 1.0) == 0.0
-    assert sic.capacity_bound(0.0, 0.0) == 0.0
+    def test_independence_not_assumed(self):
+        r=measure(self.design(),{'x':lambda r:r[0]})
+        self.assertIsNone(r['statistics'][0]['p_value'])
+        self.assertEqual(r['statistics'][0]['status'],'not_tested')
 
-def test_fano_at_zero_information():
-    a = sic.fano_accuracy(0.0, 10)
-    assert a >= 0.10 and a < 0.40
+    def test_missingness_detected(self):
+        r=measure(self.design(), {'x':lambda r: np.nan if r[0]==0 else 2.}, independent_replicates=True, permutations=99)
+        self.assertEqual(r['statistics'][0]['status'],'distribution_difference_detected')
 
-def test_fano_monotone():
-    prev = -1
-    for i in (0.0, 0.2, 0.5, 1.0, 2.0):
-        a = sic.fano_accuracy(i, 10)
-        assert a >= prev; prev = a
+    def test_exceptions_not_swallowed(self):
+        def bad(r): raise RuntimeError('bug')
+        with self.assertRaises(RuntimeError): measure(self.design(),{'bad':bad})
 
-def test_bound_dominates_attacker():
-    rep = sic.measure(build())
-    for r in rep.results:
-        if r.attacker is not None and np.isfinite(r.bound):
-            assert r.attacker <= r.bound + 0.02, (r.name, r.attacker, r.bound)
+    def test_infinity_rejected(self):
+        with self.assertRaises(ValueError): measure(self.design(),{'bad':lambda r:np.inf})
 
-def test_invariant_statistic_defeats_attackers():
-    rep = sic.measure(build())
-    rr = next(r for r in rep.results if r.name == "reward_risk")
-    if rr.attacker is not None:
-        assert rr.attacker <= 1.0/rep.n_signals + 0.05, rr.attacker
+    def test_atom_frequency_threshold(self):
+        low=np.r_[np.full(980,-1.),np.full(20,2.)]
+        high=np.r_[np.full(960,-1.),np.full(40,2.)]
+        self.assertTrue(np.isnan(stat_target(low)))
+        self.assertEqual(stat_target(high),2.)
 
-def test_report_serialises():
-    d = sic.measure(build(), attackers=False).to_dict()
-    assert "publishable" in d and d["design"]["signals"] == 4
+    def test_continuous_share_no_double_count(self):
+        self.assertGreaterEqual(stat_continuous_share(np.r_[np.zeros(50),np.full(50,.01)]),0.)
 
-def test_rejects_short_sequences():
-    try:
-        sic.Design({("a", "b"): np.zeros(5)}); assert False
-    except ValueError:
-        pass
+    def test_gaussian_requires_assumption(self):
+        with self.assertRaises(ValueError): capacity_bound(1.,1.)
 
-if __name__ == "__main__":
-    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
-    ok = 0
-    for f in fns:
-        try:
-            f(); print(f"  PASS  {f.__name__}"); ok += 1
-        except Exception as e:
-            print(f"  FAIL  {f.__name__}: {type(e).__name__}: {e}")
-    print(f"\n{ok}/{len(fns)} tests passed")
+    def test_gaussian_formula(self):
+        self.assertAlmostEqual(gaussian_information_bound(1.,1.,assume_gaussian_additive_independent=True),.5*math.log(2))
+
+    def test_invalid_bound_arguments(self):
+        with self.assertRaises(ValueError): fano_accuracy(float('nan'),4)
+        with self.assertRaises(ValueError): fano_accuracy(-1.,4)
+
+    def test_fano_zero_and_binary(self):
+        for k in (2,4,10): self.assertEqual(fano_accuracy(0.,k),1/k)
+        self.assertTrue(.5<fano_accuracy(.1,2)<1)
+
+    def test_fano_monotone(self):
+        v=[fano_accuracy(i,4) for i in (0.,.01,.1,.5,1.,2.)]
+        self.assertEqual(v,sorted(v))
+
+    def test_fano_bounds_known_channels(self):
+        for p in (.5,.6,.75,.9,1.):
+            h=0 if p==1 else -p*math.log(p)-(1-p)*math.log(1-p)
+            self.assertGreaterEqual(fano_accuracy(math.log(2)-h,2)+1e-12,p)
+
+    def test_randomized_response_likelihood_ratio(self):
+        for eps in (0.,.5,1.,2.):
+            for m in (2,3,5):
+                c=randomized_response_channel(eps,m)
+                np.testing.assert_allclose(c.sum(axis=1),1.)
+                self.assertLessEqual(float((c.max(axis=0)/c.min(axis=0)).max()),math.exp(eps)+1e-12)
+
+    def test_posterior_bound(self):
+        self.assertEqual(posterior_accuracy_bound(0.,.25),.25)
+        self.assertAlmostEqual(posterior_accuracy_bound(math.log(3),.25),.5)
+        self.assertGreater(posterior_accuracy_bound(1.,.8),.8)
+
+    def test_randomized_response_rejects_underflow(self):
+        with self.assertRaises(ValueError): randomized_response_channel(1000.)
+
+    def test_concurrency_is_not_configuration(self):
+        r=audit_concurrency([0,0,0,0,0],[1,1,1,1,1],10)
+        self.assertEqual(r['observed_maximum'],5)
+        self.assertFalse(r['configured_limit_identified'])
+
+    def test_concurrency_detects_violation(self):
+        self.assertEqual(audit_concurrency([0,0],[1,1],1)['status'],'contradicted_on_observed_history')
+
+    def test_concurrency_exit_before_entry(self):
+        self.assertEqual(audit_concurrency([0,1],[1,2],1)['observed_maximum'],1)
+
+    def test_holding_clock_and_violation(self):
+        r=audit_holding([2,8,11],8,unit='calendar days')
+        self.assertEqual(r['breaches'],1)
+        self.assertFalse(r['configured_limit_identified'])
+
+    def test_joint_test_retains_dependence(self):
+        rng=np.random.default_rng(73); seqs={}
+        for s in (0,1):
+            a=rng.choice([-1.,1.],size=40)
+            seqs[(str(s),'a')]=[np.array([v,v if s==0 else -v]) for v in a]
+        r=measure(Design(seqs),{'x':lambda r:r[0],'y':lambda r:r[1]}, independent_replicates=True,permutations=99)
+        self.assertEqual(r['statistics'][-1]['status'],'distribution_difference_detected')
+
+
+if __name__=='__main__': unittest.main(verbosity=2)

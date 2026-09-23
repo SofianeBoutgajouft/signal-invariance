@@ -1,0 +1,107 @@
+{
+  "candidate": 1,
+  "input": "inputs\\candidates\\N1\\result.json",
+  "sha256": "09f9d2b9c09768e6291a4956d4a30501ca2b183d74916564dc8bdf2fe9fe597f",
+  "code_sha256": "c2b4b420cabf72e518cc2675b1aa0d003a6dabdae033a4ee1c8f09bf8a15b032",
+  "status": "Completed",
+  "runtime_error": "",
+  "dates": {
+    "name": "Ugly Red Hippopotamus",
+    "tags": [],
+    "accountCurrency": "USD",
+    "brokerage": 1,
+    "accountType": 0,
+    "parameters": {},
+    "outOfSampleMaxEndDate": "2026-06-25T00:00:00Z",
+    "outOfSampleDays": 90,
+    "startDate": "2020-04-01T00:00:00Z",
+    "endDate": "2025-04-01T23:59:59Z",
+    "tradingDaysPerYear": 252
+  },
+  "closed_lots": 540,
+  "order_count": 1084,
+  "order_statuses": {
+    "3": 1084
+  },
+  "consistency_issues": [],
+  "closed_gross_pnl": "103232.15",
+  "closed_fees": "2323.200",
+  "closed_net_pnl": "100908.950",
+  "max_closed_lot_days": 11.0,
+  "closed_lots_above_8_elapsed_days": 29,
+  "closed_lots_above_8_calendar_days": 27,
+  "max_symbols_closed_lot_union": 5,
+  "max_simultaneous_closed_lots": 5,
+  "closed_union_witness": {
+    "time": "2020-09-22T20:00:00Z",
+    "symbols": [
+      "AAPL",
+      "AMZN",
+      "GOOGL",
+      "JPM",
+      "XLV"
+    ]
+  },
+  "max_symbols_filled_order_reconstruction": 5,
+  "order_witness": {
+    "time": "2020-09-22T20:00:00Z",
+    "symbols": [
+      "AAPL",
+      "AMZN",
+      "GOOGL",
+      "JPM",
+      "XLV"
+    ]
+  },
+  "final_net_order_quantities": {
+    "XLF": "0.0",
+    "PG": "0.0",
+    "JPM": "0.0",
+    "XLI": "0.0",
+    "JNJ": "0.0",
+    "XLV": "0.0",
+    "XLE": "0.0",
+    "UNH": "0.0",
+    "IWM": "0.0",
+    "AMZN": "0.0",
+    "GOOGL": "0.0",
+    "AAPL": "0.0",
+    "DIA": "0.0",
+    "XLK": "394.0",
+    "NVDA": "366.0",
+    "META": "70.0",
+    "MSFT": "109.0",
+    "QQQ": "0.0",
+    "XLC": "0.0",
+    "SPY": "0.0"
+  },
+  "reused_order_ids": 0,
+  "exit_tags": {
+    "Liquidated": 540
+  },
+  "csv_rows": 540,
+  "matching_symbol_times": 540,
+  "matching_full_numeric_rows": 327,
+  "csv_only_symbol_times": 0,
+  "json_only_symbol_times": 0,
+  "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+  "caveats": [
+    "Completed lots may be partial exits, not independent position histories.",
+    "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+    "Source/executed-version correspondence is not authenticated."
+  ],
+  "backtest_reexecuted": false,
+  "history_readings": {
+    "unit": "gross P&L / entry notional; NOT R",
+    "n": 540,
+    "statistics": {
+      "mean_gross_entry_notional_return": 0.006960389321147891,
+      "t_descriptive": 4.61976993102785,
+      "skewness_original_formula": -0.5817967053063811,
+      "positive_gross_share": 0.6407407407407407
+    },
+    "scope": "single-history readings; no signal-invariance conclusion",
+    "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+  },
+  "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+}

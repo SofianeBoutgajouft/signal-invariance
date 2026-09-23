@@ -1,0 +1,28 @@
+% PMR 2025: compile with XeLaTeX or LuaLaTeX, using licensed Times New Roman fonts.
+\usepackage{mathptmx}
+\usepackage{fontspec}
+\IfFileExists{times.ttf}{
+  \setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]
+}{\setmainfont{Times New Roman}}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,longtable,booktabs}
+\usepackage[round,authoryear]{natbib}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{\usepackage{url}}
+\usepackage[unicode,hidelinks]{hyperref}
+\setcounter{secnumdepth}{0}
+\setlength{\parindent}{0.25in}
+\setlength{\parskip}{12pt}
+\setlength{\emergencystretch}{2em}
+\Urlmuskip=0mu plus 1mu\relax
+\renewcommand{\baselinestretch}{1.0}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\hypersetup{pdfauthor={Sofiane Boutgajouft}}
+
+\pagestyle{plain}
+\setcitestyle{authoryear,round,aysep={}}

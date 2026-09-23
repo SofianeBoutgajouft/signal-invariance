@@ -1,0 +1,81 @@
+{
+  "candidate": 2,
+  "input": "inputs\\candidates\\N2\\result.json",
+  "sha256": "9fdbb0a3a6edb7318e0cec98f78d1de94a65768352fbbee7a5c4428e1636ab26",
+  "code_sha256": "0488794d6fce76fb3480e695fe5726ead0f61f3b6a4610902f5a1371f2b92cb6",
+  "status": "Completed",
+  "runtime_error": "",
+  "dates": {
+    "name": "Fat Brown Chicken",
+    "tags": [],
+    "accountCurrency": "USD",
+    "brokerage": 32,
+    "accountType": 1,
+    "parameters": {},
+    "outOfSampleMaxEndDate": "2026-06-23T00:00:00Z",
+    "outOfSampleDays": 90,
+    "startDate": "2016-01-01T00:00:00Z",
+    "endDate": "2026-05-20T23:59:59Z",
+    "tradingDaysPerYear": 365
+  },
+  "closed_lots": 217,
+  "order_count": 435,
+  "order_statuses": {
+    "3": 435
+  },
+  "consistency_issues": [],
+  "closed_gross_pnl": "4580555.72",
+  "closed_fees": "3246006.23951053624185",
+  "closed_net_pnl": "1334549.48048946375815",
+  "max_closed_lot_days": 36.0,
+  "closed_lots_above_8_elapsed_days": 71,
+  "closed_lots_above_8_calendar_days": 71,
+  "max_symbols_closed_lot_union": 1,
+  "max_simultaneous_closed_lots": 1,
+  "closed_union_witness": {
+    "time": "2016-09-10T00:00:00Z",
+    "symbols": [
+      "BTCUSD"
+    ]
+  },
+  "max_symbols_filled_order_reconstruction": 1,
+  "order_witness": {
+    "time": "2016-09-10T00:00:00Z",
+    "symbols": [
+      "BTCUSD"
+    ]
+  },
+  "final_net_order_quantities": {
+    "BTCUSD": "18.33960708"
+  },
+  "reused_order_ids": 0,
+  "exit_tags": {
+    "ATR stop hit": 214,
+    "Exit threshold": 3
+  },
+  "csv_rows": 217,
+  "matching_symbol_times": 217,
+  "matching_full_numeric_rows": 0,
+  "csv_only_symbol_times": 0,
+  "json_only_symbol_times": 0,
+  "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+  "caveats": [
+    "Completed lots may be partial exits, not independent position histories.",
+    "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+    "Source/executed-version correspondence is not authenticated."
+  ],
+  "backtest_reexecuted": false,
+  "history_readings": {
+    "unit": "gross P&L / entry notional; NOT R",
+    "n": 217,
+    "statistics": {
+      "mean_gross_entry_notional_return": 0.029863866163281242,
+      "t_descriptive": 3.9299338257519327,
+      "skewness_original_formula": 1.2059450965948413,
+      "positive_gross_share": 0.5161290322580645
+    },
+    "scope": "single-history readings; no signal-invariance conclusion",
+    "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+  },
+  "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+}

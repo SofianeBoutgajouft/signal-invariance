@@ -1,0 +1,23 @@
+{
+  "module": "sic",
+  "version": "2.1.0",
+  "input_sha256": "9fdbb0a3a6edb7318e0cec98f78d1de94a65768352fbbee7a5c4428e1636ab26",
+  "signals": 1,
+  "architectures": 1,
+  "histories": 1,
+  "closed_trades": 217,
+  "input_unit": "gross P&L divided by entry notional; NOT R-multiples",
+  "default_r_statistics_used": false,
+  "scope": "Test feasibility on the supplied N2 history, not a LEAN backtest",
+  "status": "NOT_TESTABLE_ON_SUPPLIED_DESIGN",
+  "module_message": "at least two signals and one architecture required",
+  "measure_executed": false,
+  "invariance_established": false,
+  "signal_leakage_established": false,
+  "missing_for_conditional_test": [
+    "Alternative entry rules evaluated under the same fixed exit architecture.",
+    "A sampling/replication plan that justifies the conditional diagnostic; trades are not replicate histories.",
+    "Initial-risk records if testing stop/target/reward-risk statistics in R units."
+  ],
+  "n2_specific_design_note": "N2 also uses a signal-dependent threshold exit. Hold that exit rule and its information inputs fixed when changing entry rules, or explicitly define and cross the changed exit architectures."
+}

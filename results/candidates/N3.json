@@ -1,0 +1,85 @@
+{
+  "candidate": 3,
+  "input": "inputs\\candidates\\N3\\result.json",
+  "sha256": "678e41d84e64896039b9236755fec28259feda3ea02723c4fdd7f388e92835a5",
+  "code_sha256": "b552101da76a3a075dcc4cd17efcf85cac6e3cbe91be82a2e328dc0b55aef01a",
+  "status": "Completed",
+  "runtime_error": "",
+  "dates": {
+    "name": "Pensive Light Brown Penguin",
+    "tags": [],
+    "accountCurrency": "USD",
+    "brokerage": 0,
+    "accountType": 0,
+    "parameters": {},
+    "outOfSampleMaxEndDate": "2026-06-25T00:00:00Z",
+    "outOfSampleDays": 90,
+    "startDate": "2019-01-01T00:00:00Z",
+    "endDate": "2024-06-01T23:59:59Z",
+    "tradingDaysPerYear": 252
+  },
+  "closed_lots": 949,
+  "order_count": 1756,
+  "order_statuses": {
+    "3": 1756
+  },
+  "consistency_issues": [],
+  "closed_gross_pnl": "551160.27",
+  "closed_fees": "19563.075",
+  "closed_net_pnl": "531597.195",
+  "max_closed_lot_days": 132.04166666666666,
+  "closed_lots_above_8_elapsed_days": 150,
+  "closed_lots_above_8_calendar_days": 149,
+  "max_symbols_closed_lot_union": 2,
+  "max_simultaneous_closed_lots": 10,
+  "closed_union_witness": {
+    "time": "2019-01-17T20:50:00Z",
+    "symbols": [
+      "BIL",
+      "TQQQ"
+    ]
+  },
+  "max_symbols_filled_order_reconstruction": 2,
+  "order_witness": {
+    "time": "2019-01-17T20:50:00Z",
+    "symbols": [
+      "BIL",
+      "TQQQ"
+    ]
+  },
+  "final_net_order_quantities": {
+    "BIL": "0.0",
+    "TQQQ": "21238.0",
+    "ERX": "0.0"
+  },
+  "reused_order_ids": 85,
+  "exit_tags": {
+    "Liquidated": 899,
+    "": 50
+  },
+  "csv_rows": 1082,
+  "matching_symbol_times": 949,
+  "matching_full_numeric_rows": 468,
+  "csv_only_symbol_times": 133,
+  "json_only_symbol_times": 0,
+  "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+  "caveats": [
+    "Completed lots may be partial exits, not independent position histories.",
+    "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+    "Source/executed-version correspondence is not authenticated."
+  ],
+  "backtest_reexecuted": false,
+  "history_readings": {
+    "unit": "gross P&L / entry notional; NOT R",
+    "n": 949,
+    "statistics": {
+      "mean_gross_entry_notional_return": 0.020947066635613024,
+      "t_descriptive": 6.505186979535149,
+      "skewness_original_formula": 3.8203153221829753,
+      "positive_gross_share": 0.2644889357218124
+    },
+    "scope": "single-history readings; no signal-invariance conclusion",
+    "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+  },
+  "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+}

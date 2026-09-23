@@ -1,0 +1,89 @@
+{
+  "candidate": 4,
+  "input": "inputs\\candidates\\N4\\result.json",
+  "sha256": "4c36d9883efb66763948eba458ade4216995a6bd78b70a57cdbcffdc5f51da16",
+  "code_sha256": "6c455ec08a6240fb27563d334b12f877e37297277bd65b128843d27dc73bec49",
+  "status": "Completed",
+  "runtime_error": "",
+  "dates": {
+    "name": "Determined Green Jaguar",
+    "tags": [],
+    "accountCurrency": "USD",
+    "brokerage": 0,
+    "accountType": 0,
+    "parameters": {},
+    "outOfSampleMaxEndDate": "2026-06-23T00:00:00Z",
+    "outOfSampleDays": 90,
+    "startDate": "2020-01-01T00:00:00Z",
+    "endDate": "2025-12-31T23:59:59Z",
+    "tradingDaysPerYear": 252
+  },
+  "closed_lots": 182,
+  "order_count": 364,
+  "order_statuses": {
+    "3": 364
+  },
+  "consistency_issues": [],
+  "closed_gross_pnl": "5532.21",
+  "closed_fees": "0.0",
+  "closed_net_pnl": "5532.21",
+  "max_closed_lot_days": 31.0,
+  "closed_lots_above_8_elapsed_days": 82,
+  "closed_lots_above_8_calendar_days": 82,
+  "max_symbols_closed_lot_union": 4,
+  "max_simultaneous_closed_lots": 4,
+  "closed_union_witness": {
+    "time": "2025-01-16T00:00:00Z",
+    "symbols": [
+      "AVAXUSD",
+      "BTCUSD",
+      "ETHUSD",
+      "SOLUSD"
+    ]
+  },
+  "max_symbols_filled_order_reconstruction": 4,
+  "order_witness": {
+    "time": "2025-01-16T00:00:00Z",
+    "symbols": [
+      "AVAXUSD",
+      "BTCUSD",
+      "ETHUSD",
+      "SOLUSD"
+    ]
+  },
+  "final_net_order_quantities": {
+    "BTCUSD": "0E-8",
+    "ETHUSD": "0E-8",
+    "AVAXUSD": "0E-8",
+    "SOLUSD": "0E-8"
+  },
+  "reused_order_ids": 0,
+  "exit_tags": {
+    "Liquidated": 182
+  },
+  "csv_rows": 182,
+  "matching_symbol_times": 182,
+  "matching_full_numeric_rows": 182,
+  "csv_only_symbol_times": 0,
+  "json_only_symbol_times": 0,
+  "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+  "caveats": [
+    "Completed lots may be partial exits, not independent position histories.",
+    "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+    "Source/executed-version correspondence is not authenticated."
+  ],
+  "backtest_reexecuted": false,
+  "history_readings": {
+    "unit": "gross P&L / entry notional; NOT R",
+    "n": 182,
+    "statistics": {
+      "mean_gross_entry_notional_return": 0.016372528777937385,
+      "t_descriptive": 1.900853784059203,
+      "skewness_original_formula": 0.10088672815708236,
+      "positive_gross_share": 0.4725274725274725
+    },
+    "scope": "single-history readings; no signal-invariance conclusion",
+    "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+  },
+  "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+}

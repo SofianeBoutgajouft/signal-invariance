@@ -4,26 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "signal-invariance"
-version = "1.0.0"
-description = "Measure whether a trade-level statistic can be published without revealing the signal"
-readme = "README.md"
-requires-python = ">=3.9"
+version = "2.1.0"
+description = "Finite-history audit and disclosure diagnostics without empirical privacy certification"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
 license = {text = "AGPL-3.0-or-later"}
-authors = [{name = "Sofiane Boutgajouft", email = "contact@orgaxtech.com"}]
-keywords = ["quantitative-finance", "disclosure", "due-diligence", "privacy", "trading"]
-dependencies = ["numpy>=1.20"]
-classifiers = [
-  "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
-  "Programming Language :: Python :: 3",
-  "Topic :: Office/Business :: Financial :: Investment",
-  "Intended Audience :: Science/Research",
-]
-
-[project.optional-dependencies]
-attackers = ["scikit-learn>=1.0"]
-
-[project.urls]
-Homepage = "https://github.com/SofianeBoutgajouft/signal-invariance"
+authors = [{name = "Sofiane Boutgajouft"}]
 
 [tool.setuptools.packages.find]
 include = ["sic*"]
+
+[project.optional-dependencies]
+attackers = ["scikit-learn>=1.2"]

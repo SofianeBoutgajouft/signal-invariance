@@ -1,0 +1,462 @@
+{
+  "1": {
+    "candidate": 1,
+    "input": "inputs\\candidates\\N1\\result.json",
+    "sha256": "09f9d2b9c09768e6291a4956d4a30501ca2b183d74916564dc8bdf2fe9fe597f",
+    "code_sha256": "c2b4b420cabf72e518cc2675b1aa0d003a6dabdae033a4ee1c8f09bf8a15b032",
+    "status": "Completed",
+    "runtime_error": "",
+    "dates": {
+      "name": "Ugly Red Hippopotamus",
+      "tags": [],
+      "accountCurrency": "USD",
+      "brokerage": 1,
+      "accountType": 0,
+      "parameters": {},
+      "outOfSampleMaxEndDate": "2026-06-25T00:00:00Z",
+      "outOfSampleDays": 90,
+      "startDate": "2020-04-01T00:00:00Z",
+      "endDate": "2025-04-01T23:59:59Z",
+      "tradingDaysPerYear": 252
+    },
+    "closed_lots": 540,
+    "order_count": 1084,
+    "order_statuses": {
+      "3": 1084
+    },
+    "consistency_issues": [],
+    "closed_gross_pnl": "103232.15",
+    "closed_fees": "2323.200",
+    "closed_net_pnl": "100908.950",
+    "max_closed_lot_days": 11.0,
+    "closed_lots_above_8_elapsed_days": 29,
+    "closed_lots_above_8_calendar_days": 27,
+    "max_symbols_closed_lot_union": 5,
+    "max_simultaneous_closed_lots": 5,
+    "closed_union_witness": {
+      "time": "2020-09-22T20:00:00Z",
+      "symbols": [
+        "AAPL",
+        "AMZN",
+        "GOOGL",
+        "JPM",
+        "XLV"
+      ]
+    },
+    "max_symbols_filled_order_reconstruction": 5,
+    "order_witness": {
+      "time": "2020-09-22T20:00:00Z",
+      "symbols": [
+        "AAPL",
+        "AMZN",
+        "GOOGL",
+        "JPM",
+        "XLV"
+      ]
+    },
+    "final_net_order_quantities": {
+      "XLF": "0.0",
+      "PG": "0.0",
+      "JPM": "0.0",
+      "XLI": "0.0",
+      "JNJ": "0.0",
+      "XLV": "0.0",
+      "XLE": "0.0",
+      "UNH": "0.0",
+      "IWM": "0.0",
+      "AMZN": "0.0",
+      "GOOGL": "0.0",
+      "AAPL": "0.0",
+      "DIA": "0.0",
+      "XLK": "394.0",
+      "NVDA": "366.0",
+      "META": "70.0",
+      "MSFT": "109.0",
+      "QQQ": "0.0",
+      "XLC": "0.0",
+      "SPY": "0.0"
+    },
+    "reused_order_ids": 0,
+    "exit_tags": {
+      "Liquidated": 540
+    },
+    "csv_rows": 540,
+    "matching_symbol_times": 540,
+    "matching_full_numeric_rows": 327,
+    "csv_only_symbol_times": 0,
+    "json_only_symbol_times": 0,
+    "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+    "caveats": [
+      "Completed lots may be partial exits, not independent position histories.",
+      "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+      "Source/executed-version correspondence is not authenticated."
+    ],
+    "backtest_reexecuted": false,
+    "history_readings": {
+      "unit": "gross P&L / entry notional; NOT R",
+      "n": 540,
+      "statistics": {
+        "mean_gross_entry_notional_return": 0.006960389321147891,
+        "t_descriptive": 4.61976993102785,
+        "skewness_original_formula": -0.5817967053063811,
+        "positive_gross_share": 0.6407407407407407
+      },
+      "scope": "single-history readings; no signal-invariance conclusion",
+      "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+    },
+    "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+  },
+  "2": {
+    "candidate": 2,
+    "input": "inputs\\candidates\\N2\\result.json",
+    "sha256": "9fdbb0a3a6edb7318e0cec98f78d1de94a65768352fbbee7a5c4428e1636ab26",
+    "code_sha256": "0488794d6fce76fb3480e695fe5726ead0f61f3b6a4610902f5a1371f2b92cb6",
+    "status": "Completed",
+    "runtime_error": "",
+    "dates": {
+      "name": "Fat Brown Chicken",
+      "tags": [],
+      "accountCurrency": "USD",
+      "brokerage": 32,
+      "accountType": 1,
+      "parameters": {},
+      "outOfSampleMaxEndDate": "2026-06-23T00:00:00Z",
+      "outOfSampleDays": 90,
+      "startDate": "2016-01-01T00:00:00Z",
+      "endDate": "2026-05-20T23:59:59Z",
+      "tradingDaysPerYear": 365
+    },
+    "closed_lots": 217,
+    "order_count": 435,
+    "order_statuses": {
+      "3": 435
+    },
+    "consistency_issues": [],
+    "closed_gross_pnl": "4580555.72",
+    "closed_fees": "3246006.23951053624185",
+    "closed_net_pnl": "1334549.48048946375815",
+    "max_closed_lot_days": 36.0,
+    "closed_lots_above_8_elapsed_days": 71,
+    "closed_lots_above_8_calendar_days": 71,
+    "max_symbols_closed_lot_union": 1,
+    "max_simultaneous_closed_lots": 1,
+    "closed_union_witness": {
+      "time": "2016-09-10T00:00:00Z",
+      "symbols": [
+        "BTCUSD"
+      ]
+    },
+    "max_symbols_filled_order_reconstruction": 1,
+    "order_witness": {
+      "time": "2016-09-10T00:00:00Z",
+      "symbols": [
+        "BTCUSD"
+      ]
+    },
+    "final_net_order_quantities": {
+      "BTCUSD": "18.33960708"
+    },
+    "reused_order_ids": 0,
+    "exit_tags": {
+      "ATR stop hit": 214,
+      "Exit threshold": 3
+    },
+    "csv_rows": 217,
+    "matching_symbol_times": 217,
+    "matching_full_numeric_rows": 0,
+    "csv_only_symbol_times": 0,
+    "json_only_symbol_times": 0,
+    "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+    "caveats": [
+      "Completed lots may be partial exits, not independent position histories.",
+      "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+      "Source/executed-version correspondence is not authenticated."
+    ],
+    "backtest_reexecuted": false,
+    "history_readings": {
+      "unit": "gross P&L / entry notional; NOT R",
+      "n": 217,
+      "statistics": {
+        "mean_gross_entry_notional_return": 0.029863866163281242,
+        "t_descriptive": 3.9299338257519327,
+        "skewness_original_formula": 1.2059450965948413,
+        "positive_gross_share": 0.5161290322580645
+      },
+      "scope": "single-history readings; no signal-invariance conclusion",
+      "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+    },
+    "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+  },
+  "3": {
+    "candidate": 3,
+    "input": "inputs\\candidates\\N3\\result.json",
+    "sha256": "678e41d84e64896039b9236755fec28259feda3ea02723c4fdd7f388e92835a5",
+    "code_sha256": "b552101da76a3a075dcc4cd17efcf85cac6e3cbe91be82a2e328dc0b55aef01a",
+    "status": "Completed",
+    "runtime_error": "",
+    "dates": {
+      "name": "Pensive Light Brown Penguin",
+      "tags": [],
+      "accountCurrency": "USD",
+      "brokerage": 0,
+      "accountType": 0,
+      "parameters": {},
+      "outOfSampleMaxEndDate": "2026-06-25T00:00:00Z",
+      "outOfSampleDays": 90,
+      "startDate": "2019-01-01T00:00:00Z",
+      "endDate": "2024-06-01T23:59:59Z",
+      "tradingDaysPerYear": 252
+    },
+    "closed_lots": 949,
+    "order_count": 1756,
+    "order_statuses": {
+      "3": 1756
+    },
+    "consistency_issues": [],
+    "closed_gross_pnl": "551160.27",
+    "closed_fees": "19563.075",
+    "closed_net_pnl": "531597.195",
+    "max_closed_lot_days": 132.04166666666666,
+    "closed_lots_above_8_elapsed_days": 150,
+    "closed_lots_above_8_calendar_days": 149,
+    "max_symbols_closed_lot_union": 2,
+    "max_simultaneous_closed_lots": 10,
+    "closed_union_witness": {
+      "time": "2019-01-17T20:50:00Z",
+      "symbols": [
+        "BIL",
+        "TQQQ"
+      ]
+    },
+    "max_symbols_filled_order_reconstruction": 2,
+    "order_witness": {
+      "time": "2019-01-17T20:50:00Z",
+      "symbols": [
+        "BIL",
+        "TQQQ"
+      ]
+    },
+    "final_net_order_quantities": {
+      "BIL": "0.0",
+      "TQQQ": "21238.0",
+      "ERX": "0.0"
+    },
+    "reused_order_ids": 85,
+    "exit_tags": {
+      "Liquidated": 899,
+      "": 50
+    },
+    "csv_rows": 1082,
+    "matching_symbol_times": 949,
+    "matching_full_numeric_rows": 468,
+    "csv_only_symbol_times": 133,
+    "json_only_symbol_times": 0,
+    "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+    "caveats": [
+      "Completed lots may be partial exits, not independent position histories.",
+      "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+      "Source/executed-version correspondence is not authenticated."
+    ],
+    "backtest_reexecuted": false,
+    "history_readings": {
+      "unit": "gross P&L / entry notional; NOT R",
+      "n": 949,
+      "statistics": {
+        "mean_gross_entry_notional_return": 0.020947066635613024,
+        "t_descriptive": 6.505186979535149,
+        "skewness_original_formula": 3.8203153221829753,
+        "positive_gross_share": 0.2644889357218124
+      },
+      "scope": "single-history readings; no signal-invariance conclusion",
+      "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+    },
+    "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+  },
+  "4": {
+    "candidate": 4,
+    "input": "inputs\\candidates\\N4\\result.json",
+    "sha256": "4c36d9883efb66763948eba458ade4216995a6bd78b70a57cdbcffdc5f51da16",
+    "code_sha256": "6c455ec08a6240fb27563d334b12f877e37297277bd65b128843d27dc73bec49",
+    "status": "Completed",
+    "runtime_error": "",
+    "dates": {
+      "name": "Determined Green Jaguar",
+      "tags": [],
+      "accountCurrency": "USD",
+      "brokerage": 0,
+      "accountType": 0,
+      "parameters": {},
+      "outOfSampleMaxEndDate": "2026-06-23T00:00:00Z",
+      "outOfSampleDays": 90,
+      "startDate": "2020-01-01T00:00:00Z",
+      "endDate": "2025-12-31T23:59:59Z",
+      "tradingDaysPerYear": 252
+    },
+    "closed_lots": 182,
+    "order_count": 364,
+    "order_statuses": {
+      "3": 364
+    },
+    "consistency_issues": [],
+    "closed_gross_pnl": "5532.21",
+    "closed_fees": "0.0",
+    "closed_net_pnl": "5532.21",
+    "max_closed_lot_days": 31.0,
+    "closed_lots_above_8_elapsed_days": 82,
+    "closed_lots_above_8_calendar_days": 82,
+    "max_symbols_closed_lot_union": 4,
+    "max_simultaneous_closed_lots": 4,
+    "closed_union_witness": {
+      "time": "2025-01-16T00:00:00Z",
+      "symbols": [
+        "AVAXUSD",
+        "BTCUSD",
+        "ETHUSD",
+        "SOLUSD"
+      ]
+    },
+    "max_symbols_filled_order_reconstruction": 4,
+    "order_witness": {
+      "time": "2025-01-16T00:00:00Z",
+      "symbols": [
+        "AVAXUSD",
+        "BTCUSD",
+        "ETHUSD",
+        "SOLUSD"
+      ]
+    },
+    "final_net_order_quantities": {
+      "BTCUSD": "0E-8",
+      "ETHUSD": "0E-8",
+      "AVAXUSD": "0E-8",
+      "SOLUSD": "0E-8"
+    },
+    "reused_order_ids": 0,
+    "exit_tags": {
+      "Liquidated": 182
+    },
+    "csv_rows": 182,
+    "matching_symbol_times": 182,
+    "matching_full_numeric_rows": 182,
+    "csv_only_symbol_times": 0,
+    "json_only_symbol_times": 0,
+    "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+    "caveats": [
+      "Completed lots may be partial exits, not independent position histories.",
+      "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+      "Source/executed-version correspondence is not authenticated."
+    ],
+    "backtest_reexecuted": false,
+    "history_readings": {
+      "unit": "gross P&L / entry notional; NOT R",
+      "n": 182,
+      "statistics": {
+        "mean_gross_entry_notional_return": 0.016372528777937385,
+        "t_descriptive": 1.900853784059203,
+        "skewness_original_formula": 0.10088672815708236,
+        "positive_gross_share": 0.4725274725274725
+      },
+      "scope": "single-history readings; no signal-invariance conclusion",
+      "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+    },
+    "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+  },
+  "5": {
+    "candidate": 5,
+    "input": "inputs\\candidates\\N5\\result.json",
+    "sha256": "c18f0c4ce840e66a49695b5f02b7443226045888ab7d2172b11f0ed33d2ff9aa",
+    "code_sha256": "f554bde97ae27b8c6307384b550f1ecfd6b45a823aae5c5552cb7667384fe954",
+    "status": "Completed",
+    "runtime_error": "",
+    "dates": {
+      "name": "Logical Yellow Green Seahorse",
+      "tags": [],
+      "accountCurrency": "USD",
+      "brokerage": 0,
+      "accountType": 0,
+      "parameters": {},
+      "outOfSampleMaxEndDate": "2026-06-25T00:00:00Z",
+      "outOfSampleDays": 90,
+      "startDate": "2015-01-01T00:00:00Z",
+      "endDate": "2026-06-25T23:59:59Z",
+      "tradingDaysPerYear": 252
+    },
+    "closed_lots": 2358,
+    "order_count": 4704,
+    "order_statuses": {
+      "3": 4702,
+      "7": 2
+    },
+    "consistency_issues": [],
+    "closed_gross_pnl": "368611.56",
+    "closed_fees": "0.0",
+    "closed_net_pnl": "368611.56",
+    "max_closed_lot_days": 5.333333333333333,
+    "closed_lots_above_8_elapsed_days": 0,
+    "closed_lots_above_8_calendar_days": 0,
+    "max_symbols_closed_lot_union": 4,
+    "max_simultaneous_closed_lots": 5,
+    "closed_union_witness": {
+      "time": "2023-08-17T00:00:00Z",
+      "symbols": [
+        "BTCUSD",
+        "ETHUSD",
+        "SOLUSD",
+        "XRPUSD"
+      ]
+    },
+    "max_symbols_filled_order_reconstruction": 4,
+    "order_witness": {
+      "time": "2023-08-17T00:00:00Z",
+      "symbols": [
+        "BTCUSD",
+        "ETHUSD",
+        "SOLUSD",
+        "XRPUSD"
+      ]
+    },
+    "final_net_order_quantities": {
+      "BTCUSD": "-1.944244",
+      "ETHUSD": "-53.230389",
+      "XRPUSD": "-91509.043504",
+      "SOLUSD": "0.000000"
+    },
+    "reused_order_ids": 10,
+    "exit_tags": {
+      "LONG FINAL TP": 671,
+      "LONG FAILURE": 363,
+      "LONG STOP LOSS": 319,
+      "SHORT STOP LOSS": 241,
+      "SHORT FAILURE": 334,
+      "SHORT FINAL TP": 421,
+      "TP1 SHORT": 5,
+      "TP1 LONG": 3,
+      "TP2 LONG": 1
+    },
+    "csv_rows": 2353,
+    "matching_symbol_times": 2353,
+    "matching_full_numeric_rows": 2353,
+    "csv_only_symbol_times": 0,
+    "json_only_symbol_times": 5,
+    "initial_risk": "Not reconstructed from P&L; no fabricated R denominator",
+    "caveats": [
+      "Completed lots may be partial exits, not independent position histories.",
+      "Filled-order reconstruction assumes complete fills and no unrecorded quantity adjustments; corporate actions require separate reconciliation.",
+      "Source/executed-version correspondence is not authenticated."
+    ],
+    "backtest_reexecuted": false,
+    "history_readings": {
+      "unit": "gross P&L / entry notional; NOT R",
+      "n": 2358,
+      "statistics": {
+        "mean_gross_entry_notional_return": 0.0022358728480802075,
+        "t_descriptive": 2.5071990069523533,
+        "skewness_original_formula": 0.08230476128913236,
+        "positive_gross_share": 0.4830364715860899
+      },
+      "scope": "single-history readings; no signal-invariance conclusion",
+      "inference": "No t-test p-value: closed lots are dependent and may be partial exits."
+    },
+    "geometry_status": "NOT_IDENTIFIED: no verified initial-risk denominator per position in the supplied export"
+  }
+}

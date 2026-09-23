@@ -1,0 +1,17 @@
+[
+  {
+    "artificial_corruption": "profitLoss",
+    "expected_detection": "trade_gross_pnl_arithmetic",
+    "detected": true
+  },
+  {
+    "artificial_corruption": "quantity",
+    "expected_detection": "entry_exit_order_reconciliation",
+    "detected": true
+  },
+  {
+    "artificial_corruption": "totalFees",
+    "expected_detection": "positive_prices_quantities_nonnegative_fees",
+    "detected": true
+  }
+]

@@ -29,4 +29,5 @@ for i, win in enumerate((0.20, 0.35, 0.45, 0.60)):
 
 design = sic.Design(sequences)
 print(design, "\n")
-print(sic.measure(design))
+from pprint import pprint
+pprint(sic.measure_spreads(design, attackers=True))

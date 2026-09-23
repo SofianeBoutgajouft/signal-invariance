@@ -1,0 +1,136 @@
+\documentclass[12pt,letterpaper]{article}
+\input{shared_preamble.tex}
+\begin{document}
+\begin{center}{\LARGE\bfseries Signal-Invariance Software: User Guide\par}\end{center}
+\section*{Purpose}
+The software separates historical verification, parameter identification and
+conditional disclosure diagnostics. It applies to a declared experimental design;
+it does not certify that every strategy statistic is safe to publish.
+
+\section*{Inputs and units}
+State the statistic, its unit, the definition of a position, the time convention,
+the completeness of the records and the disclosure threat model. For outcomes
+expressed in initial-risk multiples, the risk denominator must be recorded and
+justified. A realized adverse excursion, a final trailing stop or an arbitrary
+ATR reference is not automatically initial risk.
+
+\section*{Historical audit}
+The functions audit\_concurrency and audit\_holding compare observed histories
+with declarations. For concurrency, each input interval must represent one
+position under the agreed definition. Matched fills and partial exits may require
+aggregation before this function is used. Intervals are half open, with exits
+before entries at equal timestamps. An observed breach contradicts the declaration
+on those records. An observed maximum below or equal to the declaration does not
+identify the implemented cap or establish future compliance. Missing open positions
+limit conclusions from a closed-trade export.
+
+
+\section*{Applying the audit to one strategy}
+A candidate can be audited from its available history without changing its code
+or producing a controlled signal experiment. Run python
+experiments/audit\_candidates.py from the supplied repository root to regenerate
+all five case audits. The script uses the supplied reference exports and earlier
+CSV files. It does not run the market engine. No Object Store journal is required.
+
+The evaluate\_history function evaluates a single finite history. Its default
+twelve statistics require an explicit initial-risk R-multiple unit. For other
+units, provide custom statistics and state the unit. Thus source-declared
+barriers are not silently substituted for barriers identified from trade outcomes.
+The case script applies original mean, t and skewness formulas to gross returns
+on entry notional and treats all of them as descriptive.
+
+\section*{Preserved original measurements}
+Use measure\_spreads(design, attackers=True) to obtain the original descriptive
+signal\_spread, architecture\_spread and sampling\_sd. Both spread axes use
+sample standard deviations (ddof=1), as in the original code. Twelve original
+statistics are exposed as ORIGINAL\_STATISTICS, with continuous share corrected
+to count a union of neighborhoods. Missing estimates are reported explicitly.
+The function returns a dictionary without a publishable or leaks verdict.
+
+The optional attacker retains the built-in nearest-neighbor model and adds the
+original three classifier families when scikit-learn is installed. This local
+verification used only the built-in model. Fewer than 40 finite histories,
+missing estimates or insufficient architectures produce no attack accuracy.
+Classifier selection and held-out architectures do not supply independent
+market validation or an information bound against every adversary.
+
+The measure function remains the complementary distribution diagnostic described
+below; its descriptive\_mean\_spread uses population standard deviation (ddof=0).
+The two fields use different conventions and should not be mixed. Version 2
+changes the original report object to dictionaries; old report.publishable code
+must not be used. The Gaussian formula is no longer inferred from either spread.
+
+\section*{Signal and architecture design}
+A signal is an entry rule. An architecture describes the exit and management
+policy being held fixed. The Design object requires at least two signals and a
+complete set of supplied signal--architecture cells. Each cell contains a history
+or a list of replicate histories. Different algorithms with different exits are
+not automatically a controlled comparison of entry signals.
+
+For each comparison, hold the exit policy, instruments, data conventions and
+execution assumptions fixed, or represent changed exit policies as separate
+architectures. Record the complete report, including missing estimates. Predefine
+statistics and the sampling design before interpreting inferential results.
+
+\section*{Minimal descriptive example}
+The following example uses artificial initial-risk multiples and a single history
+per signal. It demonstrates the interface and does not justify inference.
+\begin{verbatim}
+import numpy as np
+import sic
+
+histories = {
+    ("entry_a", "fixed_exit"): np.array([-1., 2., -1., 2.]),
+    ("entry_b", "fixed_exit"): np.array([-1., -1., -1., 2.]),
+}
+design = sic.Design(histories)
+report = sic.measure(
+    design,
+    statistics={"positive_share": lambda x: float(np.mean(x > 0))},
+    independent_replicates=False,
+)
+print(report)
+\end{verbatim}
+The input histories differ in mass despite sharing the same observed levels.
+The returned dispersion and distances are descriptive. The status is not\_tested
+and the p-values are absent. This is not a passed invariance test.
+
+\section*{Inference and output interpretation}
+Only assert independent\_replicates when the sampling design justifies independent
+histories and joint validity of the within-architecture label permutations.
+Paired histories across architectures require a dependence-preserving permutation
+design; the current implementation does not implement paired permutations. The software also requires
+at least two histories per cell and positive permutation count before testing.
+That minimum is an implementation gate, not a guarantee of statistical power.
+Overlapping market windows, bootstrap resamples and repeated identical backtests
+do not automatically satisfy these assumptions.
+
+A distribution\_difference\_detected result is evidence against equal conditional
+distributions within the tested design. A no\_difference\_detected\_not\_a\_guarantee
+result is inconclusive, not equivalence or privacy certification. Holm adjustment
+covers the scalar and joint tests within one call, not unrestricted repeated
+analysis. The joint test includes dependence between report fields.
+
+\section*{Analytic tools}
+The Gaussian information formula requires an explicitly justified additive
+independent Gaussian model and population moments. Fano inversion requires a
+valid information upper bound and the stated uniform prior. Neither function
+validates its own assumptions. The randomized-response function describes an
+analytic channel; it is not a production confidentiality service. Private
+randomness, the entire disclosed transcript and composition must be controlled.
+
+\section*{Reproduction and software distribution}
+The research supplement contains the version used for the reported results,
+tests, scripts, outputs and source hashes. Install Python and NumPy, then run
+the commands in its README. The public project URL is provided in the manuscript,
+but the local preparation of files does not update that repository. A public
+release should include an immutable version or commit and its matching inputs.
+Do not claim public availability of files that have not been uploaded.
+
+Recomputing an audit from supplied exports is possible locally. Regenerating a
+market backtest additionally requires the corresponding engine, market data,
+configuration and executed source version. These are distinct reproducibility
+claims. The general software interface is independent of any internal candidate
+label or particular backtest platform.
+
+\end{document}

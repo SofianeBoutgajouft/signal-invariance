@@ -1,116 +1,49 @@
-# Signal-Invariance Criterion
 # Copyright (C) 2026 Sofiane Boutgajouft
-# Licensed under the GNU Affero General Public License v3 or later.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Descriptive statistics and conditional distribution tests, not privacy certificates.
 
-"""Measuring whether a statistic can be published without revealing the signal.
-
-A statistic computed on a trade sequence is *signal-invariant* if, holding the
-exit architecture fixed, its value does not depend on the rule that generated the
-entries. Such a statistic carries no information about that rule, so no adversary
-extracts any, whatever its resources or methods.
-
-This module measures the departure from invariance, and bounds what an adversary
-can achieve from it. It contains no attack code: the adversary models here exist
-to validate the bound, not to break anything.
-
-    import sic
-
-    design = sic.Design(sequences)          # {(signal, architecture): r_array}
-    report = sic.measure(design, sic.DEFAULT_STATISTICS)
-    print(report)
+Every test assumes independent replicate histories and within-architecture
+exchangeability under its null. Shared market paths and bootstrap resamples do
+not automatically satisfy this assumption. Missing estimates are encoded as
+observable outcomes. Tests address the supplied finite design only.
 """
-
-from __future__ import annotations
-
-from dataclasses import dataclass
-from typing import Callable, Dict, Iterable, Mapping, Optional, Sequence, Tuple
-
+from dataclasses import dataclass, asdict
+from itertools import combinations
+import math
 import numpy as np
 
-__all__ = [
-    "Design", "measure", "InvarianceReport", "capacity_bound", "fano_accuracy",
-    "DEFAULT_STATISTICS", "SAFE_SPREAD",
-]
 
-SAFE_SPREAD = 1e-9
-"""Spread below which a statistic is treated as invariant.
-
-Exact zero is the meaningful value: a statistic determined by the architecture
-alone takes identical values across signals, and floating-point noise is the only
-reason to allow a tolerance at all.
-"""
-
-
-# --------------------------------------------------------------------------
-# Statistics
-# --------------------------------------------------------------------------
-def _atoms(r: np.ndarray, tol: float = 0.02, mass_min: float = 0.03):
-    """Values carrying non-negligible probability mass."""
-    vals, counts = np.unique(np.round(r, 3), return_counts=True)
-    keep = counts / len(r) >= mass_min
-    return sorted(vals[keep].tolist())
+def detected_atoms(r, mass_min=0.03, decimals=3):
+    """Frequency-filtered rounded levels, NOT the population support."""
+    r = np.asarray(r, float)
+    if r.ndim != 1 or not len(r) or not np.all(np.isfinite(r)):
+        raise ValueError('r must be a nonempty finite vector')
+    if not 0 < mass_min <= 1:
+        raise ValueError('mass_min must lie in (0, 1]')
+    v, n = np.unique(np.round(r, decimals), return_counts=True)
+    return v[n / len(r) >= mass_min]
 
 
 def stat_stop(r):
-    """Location of the dominant negative atom."""
-    neg = [v for v in _atoms(r) if v < -0.02]
-    return min(neg) if neg else np.nan
+    a = detected_atoms(r); a = a[a < -0.02]
+    return float(a.min()) if len(a) else np.nan
 
 
 def stat_target(r):
-    """Location of the dominant positive atom."""
-    pos = [v for v in _atoms(r) if v > 0.02]
-    return max(pos) if pos else np.nan
+    a = detected_atoms(r); a = a[a > 0.02]
+    return float(a.max()) if len(a) else np.nan
 
 
 def stat_reward_risk(r):
-    """Ratio of target to stop. Fixed by barrier placement, hence invariant."""
     s, t = stat_stop(r), stat_target(r)
-    return abs(t / s) if np.isfinite(s) and np.isfinite(t) and s != 0 else np.nan
-
-
-def stat_n_atoms(r):
-    """Number of distinct exit levels carrying mass."""
-    return float(len(_atoms(r)))
-
-
-def stat_atom_at_zero(r):
-    """Whether a mass point sits at zero, which a breakeven produces."""
-    return 1.0 if any(abs(v) < 0.02 for v in _atoms(r)) else 0.0
-
-
-def stat_intermediate_atom(r):
-    """Whether a mass point sits strictly between zero and the target."""
-    t = stat_target(r)
-    if not np.isfinite(t):
-        return 0.0
-    return 1.0 if any(0.02 < v < t - 0.02 for v in _atoms(r)) else 0.0
-
-
-def stat_support_range(r):
-    """Extent of the support carrying mass."""
-    a = _atoms(r)
-    return float(max(a) - min(a)) if a else np.nan
+    return float(abs(t / s)) if np.isfinite(s) and np.isfinite(t) else np.nan
 
 
 def stat_continuous_share(r):
-    """Share of outcomes away from the atoms.
-
-    This one reads *mass* rather than structure and is expected to leak. It is
-    included as a control: a protocol that reported every candidate as safe
-    would not be measuring anything.
-    """
-    on = sum(float(np.mean(np.isclose(r, v, atol=0.02))) for v in _atoms(r))
-    return 1.0 - on
-
-
-def stat_win_rate(r):
-    """Fraction of positive outcomes. Measures signal quality, hence leaks."""
-    return float(np.mean(r > 0.02))
-
-
-def stat_mean(r):
-    return float(np.mean(r))
+    # Count membership in the union, so nearby detected levels cannot double count.
+    a = detected_atoms(r)
+    on = np.any(np.isclose(np.asarray(r)[:, None], a[None, :], atol=.02, rtol=0), axis=1)
+    return float(1 - on.mean())
 
 
 def stat_t(r):
@@ -118,296 +51,272 @@ def stat_t(r):
     return float(np.mean(r) * np.sqrt(len(r)) / sd) if sd > 0 else np.nan
 
 
-def stat_skewness(r):
-    n = len(r); sd = np.std(r, ddof=1)
-    if n < 3 or sd == 0:
-        return np.nan
-    m = np.mean(r)
-    return float(n / ((n-1)*(n-2)) * np.sum(((r - m) / sd) ** 3))
-
-
-DEFAULT_STATISTICS: Dict[str, Callable[[np.ndarray], float]] = {
-    "stop": stat_stop,
-    "target": stat_target,
-    "reward_risk": stat_reward_risk,
-    "n_atoms": stat_n_atoms,
-    "atom_at_zero": stat_atom_at_zero,
-    "intermediate_atom": stat_intermediate_atom,
-    "support_range": stat_support_range,
-    "continuous_share": stat_continuous_share,
-    "win_rate": stat_win_rate,
-    "mean": stat_mean,
-    "t": stat_t,
-    "skewness": stat_skewness,
+DEFAULT_STATISTICS = {
+    'stop': stat_stop, 'target': stat_target, 'reward_risk': stat_reward_risk,
+    'n_atoms': lambda r: float(len(detected_atoms(r))),
+    'atom_at_zero': lambda r: float(np.any(np.abs(detected_atoms(r)) < .02)),
+    'continuous_share': stat_continuous_share,
+    'win_rate': lambda r: float(np.mean(np.asarray(r) > .02)),
+    'mean': lambda r: float(np.mean(r)), 't': stat_t,
 }
 
 
-# --------------------------------------------------------------------------
-# Design
-# --------------------------------------------------------------------------
 class Design:
-    """A crossed design of signals and exit architectures.
+    """Complete crossed design; each value is a vector or a list of vectors.
 
-    ``sequences`` maps ``(signal, architecture)`` to an array of R-multiples.
-    Several replicates per cell are supported by passing a list of arrays.
-
-    The signal set must be rich enough for the converse to bite: it should span
-    strategies of genuinely different predictive quality. A design containing
-    only similar strategies understates how much outcome statistics vary and
-    will report leaking statistics as safe.
+    Reject invalid and short histories rather than silently selecting them out.
+    Pass independent_replicates=True to measure only when the design warrants it.
     """
-
-    def __init__(self, sequences: Mapping[Tuple[str, str], object],
-                 min_trades: int = 50):
-        self.cells: Dict[Tuple[str, str], list] = {}
-        for key, val in sequences.items():
-            arrs = val if isinstance(val, (list, tuple)) else [val]
-            good = [np.asarray(a, float) for a in arrs
-                    if len(np.asarray(a)) >= min_trades]
-            if good:
-                self.cells[key] = good
-        if not self.cells:
-            raise ValueError("no cell has enough trades")
-        self.signals = sorted({k[0] for k in self.cells})
-        self.architectures = sorted({k[1] for k in self.cells})
-
-    def __repr__(self):
-        n = sum(len(v) for v in self.cells.values())
-        return (f"<Design {len(self.signals)} signals x "
-                f"{len(self.architectures)} architectures, {n} sequences>")
-
-    def evaluate(self, statistics: Mapping[str, Callable]) -> dict:
-        """Compute every statistic on every sequence."""
-        out = {name: {} for name in statistics}
-        for key, arrs in self.cells.items():
-            for name, fn in statistics.items():
-                vals = []
-                for a in arrs:
-                    try:
-                        v = float(fn(a))
-                    except Exception:
-                        v = np.nan
-                    vals.append(v)
-                out[name][key] = vals
-        return out
-
-
-# --------------------------------------------------------------------------
-# Bounds
-# --------------------------------------------------------------------------
-def capacity_bound(delta: float, sigma: float) -> float:
-    """Upper bound on mutual information, in nats.
-
-    An adversary reading a statistic is decoding a channel whose signal-to-noise
-    ratio is delta^2 / sigma^2, where delta is the spread across signals and
-    sigma the sampling variability at fixed signal. Gaussian channel capacity
-    bounds what any decoder can extract.
-    """
-    if sigma <= 1e-12:
-        return 0.0 if delta <= 1e-12 else np.inf
-    return 0.5 * np.log1p((delta / sigma) ** 2)
-
-
-def fano_accuracy(info_nats: float, n_classes: int) -> float:
-    """Maximum accuracy of any decoder, via Fano's inequality.
-
-    The bound is valid but not tight at small ``n_classes``: with zero
-    information and ten classes it permits 26.8 percent where the truth is 10.
-    Read it as a guarantee that no decoder exceeds the value, not as an estimate
-    of what one achieves. For the delta = 0 case the invariance argument is
-    exact and should be preferred.
-    """
-    if not np.isfinite(info_nats):
-        return 1.0
-    if n_classes < 2:
-        return 1.0
-    pe = (np.log(n_classes) - info_nats - np.log(2)) / np.log(n_classes - 1)
-    return float(min(1.0, max(1.0 / n_classes, 1.0 - max(pe, 0.0))))
-
-
-# --------------------------------------------------------------------------
-# Report
-# --------------------------------------------------------------------------
-@dataclass
-class StatResult:
-    name: str
-    signal_spread: float
-    architecture_spread: float
-    sampling_sd: float
-    info_nats: float
-    bound: float
-    attacker: Optional[float] = None
-
-    @property
-    def invariant(self) -> bool:
-        return self.signal_spread < SAFE_SPREAD
-
-    @property
-    def useful(self) -> bool:
-        return self.architecture_spread > 1e-6
-
-    @property
-    def verdict(self) -> str:
-        if self.invariant:
-            return "publishable" if self.useful else "invariant but uninformative"
-        return "leaks"
-
-
-class InvarianceReport:
-    def __init__(self, results: Sequence[StatResult], n_signals: int,
-                 n_architectures: int, n_sequences: int):
-        self.results = list(results)
-        self.n_signals = n_signals
-        self.n_architectures = n_architectures
-        self.n_sequences = n_sequences
-
-    @property
-    def publishable(self):
-        return [r.name for r in self.results if r.verdict == "publishable"]
-
-    @property
-    def leaking(self):
-        return [r.name for r in self.results if r.verdict == "leaks"]
-
-    def to_dict(self):
-        return {
-            "design": {"signals": self.n_signals,
-                       "architectures": self.n_architectures,
-                       "sequences": self.n_sequences},
-            "statistics": [r.__dict__ for r in self.results],
-            "publishable": self.publishable,
-            "leaking": self.leaking,
-        }
-
-    def __str__(self):
-        w = max(len(r.name) for r in self.results) + 2
-        head = (f"{'statistic':<{w}}{'signal':>10}{'architecture':>14}"
-                f"{'bound':>9}{'attacker':>10}   verdict")
-        lines = [f"Design: {self.n_signals} signals x {self.n_architectures} "
-                 f"architectures, {self.n_sequences} sequences", "", head,
-                 "=" * (len(head) + 4)]
-        for r in sorted(self.results, key=lambda x: x.signal_spread):
-            att = f"{r.attacker*100:.1f}%" if r.attacker is not None else "--"
-            lines.append(f"{r.name:<{w}}{r.signal_spread:>10.6f}"
-                         f"{r.architecture_spread:>14.4f}{r.bound*100:>8.1f}%"
-                         f"{att:>10}   {r.verdict}")
-        lines += ["", f"publishable: {', '.join(self.publishable) or 'none'}",
-                  f"leaking:     {', '.join(self.leaking) or 'none'}"]
-        return "\n".join(lines)
-
-    __repr__ = __str__
-
-
-# --------------------------------------------------------------------------
-# Measurement
-# --------------------------------------------------------------------------
-def measure(design: Design,
-            statistics: Optional[Mapping[str, Callable]] = None,
-            *, attackers: bool = True, seed: int = 0) -> InvarianceReport:
-    """Measure departure from invariance for each statistic.
-
-    Two quantities per statistic. The *signal spread* is the dispersion across
-    signals at fixed architecture: this is the leak. The *architecture spread*
-    is the dispersion across architectures at fixed signal: this is the utility.
-    A statistic is publishable when the first is zero and the second is not.
-
-    When ``attackers`` is set and scikit-learn is available, classifiers are
-    trained to identify the signal from each statistic, validated on held-out
-    architectures. This validates the bound rather than establishing safety:
-    the guarantee for a zero-spread statistic comes from the argument, not from
-    an attacker failing.
-    """
-    stats = dict(statistics or DEFAULT_STATISTICS)
-    values = design.evaluate(stats)
-    n_seq = sum(len(v) for v in design.cells.values())
-    results = []
-
-    for name in stats:
-        cell = values[name]
-
-        # leak: spread across signals, at fixed architecture
-        leaks = []
-        for arch in design.architectures:
-            v = [np.nanmean(cell[(s, arch)]) for s in design.signals
-                 if (s, arch) in cell]
-            v = [x for x in v if np.isfinite(x)]
-            if len(v) >= 2:                      # ddof=1 est défini dès 2
-                leaks.append(np.std(v, ddof=1))
-        # utility: spread across architectures, at fixed signal
-        utils = []
-        for sig in design.signals:
-            v = [np.nanmean(cell[(sig, a)]) for a in design.architectures
-                 if (sig, a) in cell]
-            v = [x for x in v if np.isfinite(x)]
-            if len(v) >= 2:
-                utils.append(np.std(v, ddof=1))
-        # sampling noise: spread across replicates within a cell
-        sds = [np.std(v, ddof=1) for v in cell.values()
-               if len(v) > 1 and np.all(np.isfinite(v))]
-
-        delta = float(np.mean(leaks)) if leaks else np.nan
-        util = float(np.mean(utils)) if utils else np.nan
-        sd = float(np.mean(sds)) if sds else 0.0
-        info = capacity_bound(delta if np.isfinite(delta) else 0.0, sd)
-        bound = fano_accuracy(info, len(design.signals))
-
-        acc = None
-        if attackers:
-            acc = _attack(design, cell, seed=seed)
-        results.append(StatResult(name, delta, util, sd, info, bound, acc))
-
-    return InvarianceReport(results, len(design.signals),
-                            len(design.architectures), n_seq)
-
-
-def _attack(design: Design, cell: dict, *, seed: int = 0) -> Optional[float]:
-    """Best identification accuracy over several classifiers.
-
-    Validation holds out entire architectures, so a model is tested on
-    configurations never seen in training. Without this it memorises
-    signal-architecture pairs instead of learning to discriminate.
-    """
-    X, ysig, yarch = [], [], []
-    for (s, a), vals in cell.items():
-        for v in vals:
-            if np.isfinite(v):
-                X.append([v]); ysig.append(s); yarch.append(a)
-    if len(X) < 40:
-        return None
-    X = np.array(X); ysig = np.array(ysig); yarch = np.array(yarch)
-    groups = {a: i for i, a in enumerate(sorted(set(yarch)))}
-    g = np.array([groups[a] for a in yarch])
-
-    models = [None]
-    try:
-        from sklearn.ensemble import (RandomForestClassifier,
-                                      GradientBoostingClassifier)
-        from sklearn.neighbors import KNeighborsClassifier
-        models += [lambda: KNeighborsClassifier(5),
-                   lambda: RandomForestClassifier(300, random_state=seed,
-                                                  n_jobs=-1),
-                   lambda: GradientBoostingClassifier(n_estimators=150,
-                                                      max_depth=3,
-                                                      random_state=seed)]
-    except ImportError:
-        pass
-
-    best = 0.0
-    for mk in models:
-        ok = tot = 0
-        for fold in range(min(4, len(groups))):
-            te = g % min(4, len(groups)) == fold
-            tr = ~te
-            if te.sum() == 0 or tr.sum() == 0 or len(set(ysig[tr])) < 2:
-                continue
-            mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-9
-            A = (X[tr] - mu) / sd
-            B = (X[te] - mu) / sd
-            if mk is None:
-                pred = [ysig[tr][int(np.argmin(((A - b) ** 2).sum(1)))] for b in B]
+    def __init__(self, sequences, min_trades=2):
+        if not isinstance(min_trades, int) or min_trades < 2:
+            raise ValueError('min_trades must be an integer >= 2')
+        self.cells = {}
+        for key, value in sequences.items():
+            if not isinstance(key, tuple) or len(key) != 2 or not all(isinstance(k, str) for k in key):
+                raise ValueError('keys must be (signal_name, architecture_name) strings')
+            if isinstance(value, np.ndarray) and value.ndim == 1:
+                arrays = [value]
+            elif isinstance(value, (list, tuple)) and value and np.isscalar(value[0]):
+                arrays = [value]
             else:
-                m = mk(); m.fit(A, ysig[tr]); pred = m.predict(B)
-            ok += int((np.array(pred) == ysig[te]).sum()); tot += int(te.sum())
-        if tot:
-            best = max(best, ok / tot)
-    return best
+                arrays = list(value)
+            if not arrays:
+                raise ValueError(f'empty cell: {key}')
+            checked = []
+            for arr in arrays:
+                x = np.asarray(arr, float)
+                if x.ndim != 1 or len(x) < min_trades or not np.all(np.isfinite(x)):
+                    raise ValueError(f'invalid or short history in {key}')
+                checked.append(x.copy())
+            self.cells[key] = checked
+        self.signals = sorted({s for s, a in self.cells})
+        self.architectures = sorted({a for s, a in self.cells})
+        if len(self.signals) < 2 or not self.architectures:
+            raise ValueError('at least two signals and one architecture required')
+        expected = {(s, a) for s in self.signals for a in self.architectures}
+        if set(self.cells) != expected:
+            raise ValueError('incomplete crossed design; supply all cells explicitly')
+
+
+@dataclass
+class Result:
+    name: str
+    descriptive_mean_spread: float | None
+    missing_rate_by_cell: dict
+    distribution_distance: float
+    p_value: float | None
+    p_holm: float | None
+    status: str
+
+
+def _encoded(x):
+    """Injective encoding of finite values and a distinct missing symbol.
+
+    Pooled, label-free scaling is unchanged by permutation. Scale is not learned
+    from labels. All replicate outcomes, including missing ones, are retained.
+    """
+    x = np.asarray(x, float)
+    if x.ndim == 1:
+        x = x[:, None]
+    out = []
+    for col in x.T:
+        missing = ~np.isfinite(col)
+        finite = col[~missing]
+        mu = finite.mean() if len(finite) else 0.
+        sd = finite.std() if len(finite) else 1.
+        sd = sd if sd > 1e-12 else 1.
+        out.extend([np.where(missing, 0., (col-mu)/sd), missing.astype(float)])
+    return np.array(out).T
+
+
+def _distance_test(x, labels, architectures, permutations, rng):
+    z = _encoded(x)
+    distance = np.linalg.norm(z[:, None, :] - z[None, :, :], axis=2)
+    groups = [np.flatnonzero(architectures == a) for a in np.unique(architectures)]
+    signals = np.unique(labels)
+    def score(y):
+        scores = []
+        for ix in groups:
+            for s, t in combinations(signals, 2):
+                ii, jj = ix[y[ix] == s], ix[y[ix] == t]
+                # Biased empirical energy distance is nonnegative and valid as
+                # a permutation statistic. No asymptotic p-value is used.
+                scores.append(2*distance[np.ix_(ii,jj)].mean()
+                              - distance[np.ix_(ii,ii)].mean()
+                              - distance[np.ix_(jj,jj)].mean())
+        return float(np.mean(scores))
+    observed = score(labels)
+    if not permutations:
+        return observed, None
+    exceed = 0
+    for _ in range(permutations):
+        shuffled = labels.copy()
+        for ix in groups:
+            shuffled[ix] = rng.permutation(shuffled[ix])
+        exceed += score(shuffled) >= observed - 1e-12
+    return observed, (1+exceed)/(permutations+1)
+
+
+def measure(design, statistics=None, *, independent_replicates=False,
+            permutations=199, alpha=.05, seed=0):
+    """Return diagnostics; never labels a statistic safe or publishable.
+
+    Includes an omnibus joint test. Holm correction covers all scalar tests and
+    the joint test in this call. Additional calls require their own multiplicity
+    plan. A significant test is evidence of a distribution difference, not an
+    estimate of optimal attack accuracy. A non-significant test is inconclusive.
+    """
+    if not isinstance(permutations, int) or permutations < 0 or not 0 < alpha < 1:
+        raise ValueError('invalid permutations or alpha')
+    stats = dict(DEFAULT_STATISTICS if statistics is None else statistics)
+    if not stats or 'joint' in stats:
+        raise ValueError('provide statistics; joint is a reserved name')
+    rows, labels, arches, keys = [], [], [], []
+    for (s,a), histories in sorted(design.cells.items()):
+        for r in histories:
+            # Unexpected exceptions are errors, not silently missing estimates.
+            vals = [float(fn(r)) for fn in stats.values()]
+            if any(np.isinf(v) for v in vals):
+                raise ValueError('infinite statistic; return NaN for non-identification')
+            rows.append(vals); labels.append(s); arches.append(a); keys.append((s,a))
+    x = np.asarray(rows); labels=np.array(labels); arches=np.array(arches)
+    can_test = independent_replicates and min(map(len, design.cells.values())) >= 2 and permutations > 0
+    rng = np.random.default_rng(seed)
+    results = []
+    for j, name in enumerate([*stats, 'joint']):
+        values = x[:,j] if name != 'joint' else x
+        missing, means = {}, {}
+        if name != 'joint':
+            for key in design.cells:
+                ix = [i for i,k in enumerate(keys) if k == key]
+                vals = x[ix,j]; finite = vals[np.isfinite(vals)]
+                missing[str(key)] = float(1-len(finite)/len(vals))
+                means[key] = float(finite.mean()) if len(finite) else np.nan
+            spreads = []
+            for a in design.architectures:
+                v = [means[(s,a)] for s in design.signals]
+                if np.all(np.isfinite(v)):
+                    spreads.append(float(np.std(v)))
+            delta = float(np.mean(spreads)) if len(spreads)==len(design.architectures) else None
+        else:
+            delta = None
+        dist,p = _distance_test(values, labels, arches, permutations if can_test else 0, rng)
+        status = 'not_tested' if p is None else 'no_difference_detected_not_a_guarantee'
+        results.append(Result(name, delta, missing, dist, p, None, status))
+    if can_test:
+        order = sorted(range(len(results)), key=lambda i: results[i].p_value)
+        previous = 0.
+        for rank,i in enumerate(order):
+            adjusted = min(1., max(previous, (len(results)-rank)*results[i].p_value))
+            results[i].p_holm = adjusted; previous = adjusted
+            if adjusted <= alpha:
+                results[i].status = 'distribution_difference_detected'
+    return {
+        'scope': 'finite supplied design; no privacy certification',
+        'independent_replicates_asserted': bool(independent_replicates),
+        'signals': len(design.signals), 'architectures': len(design.architectures),
+        'histories': len(x), 'permutations': permutations if can_test else 0,
+        'statistics': [asdict(r) for r in results],
+    }
+
+
+def gaussian_information_bound(delta, sigma, *, assume_gaussian_additive_independent=False):
+    """Nats, ONLY under T=mu(S)+Z, Z independent Gaussian with sd sigma.
+
+    delta is the population standard deviation of mu(S) under the specified
+    prior. Plug-in estimates do not automatically provide a confidence bound.
+    The required flag records a caller assertion; it does not validate it.
+    """
+    if not assume_gaussian_additive_independent:
+        raise ValueError('Gaussian additive independent noise must be justified explicitly')
+    if not np.isfinite(delta) or not np.isfinite(sigma) or delta < 0 or sigma < 0:
+        raise ValueError('delta and sigma must be finite and nonnegative')
+    if sigma == 0:
+        return 0. if delta == 0 else math.inf
+    if delta == 0:
+        return 0.
+    log_snr = 2*(math.log(delta)-math.log(sigma))
+    return float(.5*np.logaddexp(0., log_snr))
+
+
+capacity_bound = gaussian_information_bound
+
+
+def fano_accuracy(info_nats, n_classes):
+    """Invert full Fano inequality for a UNIFORM K-class prior and true MI bound.
+
+    Valid for binary classes too. Exact zero information returns 1/K. This
+    function does not establish that its information input is a valid bound.
+    """
+    if not isinstance(n_classes, int) or n_classes < 2 or np.isnan(info_nats) or info_nats < 0:
+        raise ValueError('need K >= 2 and a nonnegative information bound')
+    if info_nats >= math.log(n_classes):
+        return 1.
+    if info_nats == 0:
+        return 1/n_classes
+    target = math.log(n_classes) - info_nats
+    lo,hi = 0., 1-1/n_classes
+    for _ in range(80):
+        p=(lo+hi)/2
+        h=-p*math.log(p)-(1-p)*math.log1p(-p)+p*math.log(n_classes-1)
+        if h < target: lo=p
+        else: hi=p
+    return 1-(lo+hi)/2
+
+
+def randomized_response_channel(epsilon, categories=2):
+    """Analytic channel, rows true categories, columns disclosed categories.
+
+    No production randomizer is provided. Reproducible simulation seeds must
+    never be used as public randomness for a privacy-sensitive release.
+    """
+    if not np.isfinite(epsilon) or epsilon < 0 or not isinstance(categories,int) or categories < 2:
+        raise ValueError('need finite epsilon >= 0 and categories >= 2')
+    t = math.exp(-epsilon)
+    if t == 0:
+        raise ValueError('epsilon causes floating-point underflow; use symbolic probabilities')
+    q = 1/(1+(categories-1)*t)
+    out = np.full((categories,categories), t*q)
+    np.fill_diagonal(out,q)
+    return out
+
+
+def posterior_accuracy_bound(epsilon, prior_max):
+    """Bound from a proved pairwise likelihood-ratio guarantee, conditional on Z.
+
+    prior_max is the greatest prior signal probability conditional on already
+    disclosed information. This is not a measured bound on raw statistics.
+    """
+    if not np.isfinite(epsilon) or epsilon < 0 or not 0 < prior_max <= 1:
+        raise ValueError('invalid epsilon or prior maximum')
+    return 1/(1+(1/prior_max-1)*math.exp(-epsilon))
+
+
+def audit_concurrency(entries, exits, declared_limit):
+    """Count [entry,exit) intervals; exits precede entries at a tied timestamp.
+
+    Each row must represent one position under an agreed position definition.
+    Maximum is an observation/lower bound, never proof of a nominal limit.
+    """
+    en,ex=np.asarray(entries,float),np.asarray(exits,float)
+    if en.ndim != 1 or en.shape != ex.shape or not len(en) or not np.all(np.isfinite(en)) or not np.all(np.isfinite(ex)) or np.any(ex<=en):
+        raise ValueError('need matched finite intervals with exit > entry')
+    if not isinstance(declared_limit,int) or declared_limit < 1:
+        raise ValueError('declared_limit must be a positive integer')
+    events=sorted([(v,1) for v in en]+[(v,-1) for v in ex])
+    current=maximum=0
+    for _,change in events:
+        current+=change; maximum=max(maximum,current)
+    return {'observed_maximum':maximum,'configured_limit_identified':False,
+            'status':'contradicted_on_observed_history' if maximum>declared_limit else 'consistent_on_observed_history'}
+
+
+def audit_holding(durations, declared_limit, *, unit):
+    """Durations must already be computed in the explicitly agreed clock."""
+    d=np.asarray(durations,float)
+    if d.ndim != 1 or not len(d) or not np.all(np.isfinite(d)) or np.any(d<0) or not np.isfinite(declared_limit) or declared_limit<0 or not isinstance(unit,str) or not unit.strip():
+        raise ValueError('finite nonnegative durations, limit, and explicit unit required')
+    breaches=int(np.sum(d>declared_limit))
+    return {'unit':unit,'observed_maximum':float(d.max()),'breaches':breaches,
+            'configured_limit_identified':False,
+            'status':'contradicted_on_observed_history' if breaches else 'consistent_on_observed_history'}

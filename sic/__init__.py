@@ -1,29 +1,8 @@
-# Signal-Invariance Criterion
-# Copyright (C) 2026 Sofiane Boutgajouft
-# Licensed under the GNU Affero General Public License v3 or later.
+"""Finite-history diagnostics. No empirical result certifies non-disclosure."""
+from .core import (Design, measure, DEFAULT_STATISTICS, detected_atoms,
+                   gaussian_information_bound, capacity_bound, fano_accuracy,
+                   randomized_response_channel, posterior_accuracy_bound,
+                   audit_concurrency, audit_holding)
+__version__ = '2.1.0'
 
-"""Signal-Invariance Criterion.
-
-Measure whether a statistic computed on a trade sequence can be published
-without revealing the rule that generated the trades.
-
-    import sic
-    design = sic.Design(sequences)
-    print(sic.measure(design))
-"""
-
-from .core import (
-    Design,
-    InvarianceReport,
-    StatResult,
-    capacity_bound,
-    fano_accuracy,
-    measure,
-    DEFAULT_STATISTICS,
-    SAFE_SPREAD,
-)
-
-__version__ = "1.0.0"
-__all__ = ["Design", "measure", "InvarianceReport", "StatResult",
-           "capacity_bound", "fano_accuracy", "DEFAULT_STATISTICS",
-           "SAFE_SPREAD"]
+from .original_metrics import evaluate_history, measure_spreads, ORIGINAL_STATISTICS

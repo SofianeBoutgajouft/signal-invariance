@@ -1,0 +1,163 @@
+{
+  "source_sha256": "9fdbb0a3a6edb7318e0cec98f78d1de94a65768352fbbee7a5c4428e1636ab26",
+  "scope": "N2 supplied JSON only; all checks are record-level consistency checks, not authentication.",
+  "checks": [
+    {
+      "check": "reported_completed",
+      "status": "PASS",
+      "detail": "Completed"
+    },
+    {
+      "check": "closed_trade_count",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "order_count",
+      "status": "PASS",
+      "detail": 435
+    },
+    {
+      "check": "unique_trade_ids",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "order_ids_match_keys",
+      "status": "PASS",
+      "detail": 435
+    },
+    {
+      "check": "btc_only",
+      "status": "PASS",
+      "detail": "BTCUSD"
+    },
+    {
+      "check": "all_orders_filled",
+      "status": "PASS",
+      "detail": {
+        "3": 435
+      }
+    },
+    {
+      "check": "long_trades",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "positive_durations",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "within_configured_period",
+      "status": "PASS",
+      "detail": [
+        "2016-01-01T00:00:00Z",
+        "2026-05-20T23:59:59Z"
+      ]
+    },
+    {
+      "check": "positive_prices_quantities_nonnegative_fees",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "trade_gross_pnl_arithmetic",
+      "status": "PASS",
+      "detail": {
+        "bad_trade_indices": [],
+        "usd_tolerance": "0.011"
+      }
+    },
+    {
+      "check": "entry_exit_order_reconciliation",
+      "status": "PASS",
+      "detail": {
+        "bad_trade_indices": []
+      }
+    },
+    {
+      "check": "no_order_reused_across_closed_trades",
+      "status": "PASS",
+      "detail": 434
+    },
+    {
+      "check": "gross_pnl_total",
+      "status": "PASS",
+      "detail": "4580555.72"
+    },
+    {
+      "check": "closed_fee_total",
+      "status": "PASS",
+      "detail": "3246006.23951053624185"
+    },
+    {
+      "check": "win_flags_match_gross_pnl",
+      "status": "PASS",
+      "detail": 112
+    },
+    {
+      "check": "gross_winning_trade_count",
+      "status": "PASS",
+      "detail": 112
+    },
+    {
+      "check": "no_observed_pyramiding",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "no_observed_short_exposure",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "flat_to_flat_count",
+      "status": "PASS",
+      "detail": 217
+    },
+    {
+      "check": "recorded_exit_tag_vocabulary",
+      "status": "PASS",
+      "detail": {
+        "ATR stop hit": 214,
+        "Exit threshold": 3
+      }
+    },
+    {
+      "check": "reported_return_arithmetic",
+      "status": "PASS",
+      "detail": "13.257725607"
+    },
+    {
+      "check": "global_fees_not_below_closed_fees",
+      "status": "PASS",
+      "detail": "11356.85048946375815"
+    }
+  ],
+  "passed": 24,
+  "failed": 0,
+  "closed_trades": 217,
+  "orders": 435,
+  "closed_gross_pnl": "4580555.72",
+  "closed_fees": "3246006.23951053624185",
+  "closed_net_pnl": "1334549.48048946375815",
+  "gross_wins": 112,
+  "net_wins": 98,
+  "gross_win_fraction": "0.5161290322580645161290322581",
+  "net_win_fraction": "0.4516129032258064516129032258",
+  "exit_tags": {
+    "ATR stop hit": 214,
+    "Exit threshold": 3
+  },
+  "max_observed_instruments": 1,
+  "max_closed_holding_days": 36.0,
+  "final_quantity_from_filled_orders": "18.33960708",
+  "unclosed_entry_time": "2026-05-18T00:00:00Z",
+  "initial_risk_recovery": "NOT_IDENTIFIED: entry-time stop and risk history absent",
+  "atr_execution_rule": "NOT_TESTED: no market bars or ATR/stop trajectory",
+  "signal_invariance": "NOT_TESTED: no alternative signals at fixed architecture",
+  "configured_limit_identification": "NOT_IDENTIFIED from observed maximum",
+  "backtest_reexecuted": false
+}

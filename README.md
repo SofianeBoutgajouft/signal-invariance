@@ -1,135 +1,102 @@
-# Signal-Invariance Criterion
+# Signal-Invariance: audit and disclosure measurements
 
-Measure whether a statistic computed on a trade sequence can be published
-without revealing the rule that generated the trades.
+Code accompanying **Auditing a Black-Box Trading Strategy Without Exposing It**.
 
-A statistic is **signal-invariant** if, holding the exit architecture fixed, its
-value does not depend on which signal produced the entries. Such a statistic
-carries no information about that signal, so no adversary extracts any, whatever
-its resources or methods. This is a structural guarantee, not the usual empirical
-one in which a defence is called safe because the attacks its designer imagined
-happened to fail.
+This package separates application of an audit to a supplied strategy history
+from evaluation of disclosure statistics across a controlled crossed design.
+Auditing an individual candidate does not require new entry variants or an
+Object Store export. A historical reading is not a universal privacy guarantee.
 
-## Install
+## Run from the repository root
 
-```bash
-pip install -e .
-pip install -e ".[attackers]"   # adds scikit-learn for the validation models
+```sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python experiments/audit_candidates.py
+python examples/quickstart.py
+python experiments/run_all.py
 ```
 
-## Use
+Python >=3.10 and NumPy >=1.24 are required. The verified environment used
+Python 3.12.14 and NumPy 2.3.5. The suite contains 41 tests. Optional original
+classifier families require `python -m pip install -e ".[attackers]"`.
+The local run tested only the built-in nearest-neighbor classifier.
+
+## Single-history audit
+
+`inputs/candidates/N1` through `N5` contain the supplied reference JSON, source
+and earlier CSV for each case. `experiments/audit_candidates.py` regenerates
+`results/candidates/`. All inputs retain hashes. Supplied source and executed
+source identity has not been authenticated; the backtests were not rerun here.
+Trade rows can be matched lots or partial exits, not separate positions.
+
+`sic.evaluate_history(history, unit="initial-risk R-multiple")` exposes all
+twelve original statistics for an independently justified R series. Other units
+require explicit custom statistics. The candidate audit applies the original
+mean, t-ratio and skewness formulas to gross entry-notional returns and records
+positive gross share separately. It does not substitute these returns for R.
+Its t-ratio is descriptive, not an independence-based significance test.
+
+## Original descriptive signal-invariance measurements
 
 ```python
 import sic
-
-design = sic.Design(sequences)      # {(signal, architecture): r_multiples}
-print(sic.measure(design))
+design = sic.Design(sequences)  # {(signal, architecture): histories}
+report = sic.measure_spreads(design, attackers=True)
 ```
 
-```
-statistic              signal  architecture    bound  attacker   verdict
-========================================================================
-target               0.000000        0.8165    36.9%     25.0%   publishable
-reward_risk          0.000000        0.8165    36.9%     25.0%   publishable
-n_atoms              0.000000        0.5000    36.9%     25.0%   publishable
-atom_at_zero         0.000000        0.5000    36.9%     25.0%   publishable
-win_rate             0.157938        0.0318   100.0%     91.7%   leaks
-t                    6.976060        4.6899   100.0%     47.9%   leaks
-```
+This restores the original `signal_spread`, `architecture_spread`, `sampling_sd`
+and optional held-out-architecture attackers. The twelve statistic definitions
+are in `sic.ORIGINAL_STATISTICS`; continuous share uses a union to avoid counting
+nearby detected levels twice. Both spread axes use ddof=1 as in version 1.
+Missing estimates make the affected summaries unavailable; they are not deleted
+to produce an apparently invariant result. Insufficient architecture/history
+coverage makes attack accuracy unavailable.
 
-## The two numbers
+These are descriptive measurements, not a publishable/leaks decision or an
+automatic information upper bound. `reference_v1.py` and `legacy/` preserve
+original code for comparison and failure reproduction; use the documented
+interfaces, not their old privacy verdicts.
 
-| Column | Meaning |
-|--------|---------|
-| `signal` | dispersion across signals at fixed architecture. This is the leak. |
-| `architecture` | dispersion across architectures at fixed signal. This is the utility. |
+## Complementary distribution diagnostic
 
-A statistic is publishable when the first is zero and the second is not. Zero is
-the meaningful threshold, not "small": a quantity determined by the architecture
-alone takes identical values across signals, and any positive dispersion means
-an adversary with enough data can exploit it.
+`sic.measure(design, statistics=..., independent_replicates=False)` reports
+descriptive distribution distances. Inferential permutation p-values require
+a justified joint exchangeability design and independent replicate histories.
+It preserves missing outputs and includes a joint test with within-call Holm
+adjustment. Its descriptive mean spread uses ddof=0, unlike measure_spreads.
+Shared-price histories or paired architectures require appropriate dependence
+handling and must not be declared independent merely to obtain p-values.
 
-## Which statistics pass, and why
+## Reproduce the detailed ATR checks
 
-The exit architecture fixes the **structure of the support** of the R-multiple
-distribution, that is, where outcomes can land. The signal fixes the
-**probabilities** on that support. Statistics reading the structure are
-invariant; statistics reading the mass are not.
-
-The reward-to-risk ratio is the ratio of two barrier distances, both set when the
-position opens, before any outcome exists. No entry decision can move them. The
-win rate, by contrast, is a measure of predictive quality, so it reports on the
-signal by construction. It cannot be made safe by aggregation or by noise: it is
-the leak.
-
-## The bound
-
-An adversary reading a statistic is decoding a noisy channel whose
-signal-to-noise ratio is the ratio of between-signal spread to sampling
-variability. Gaussian channel capacity bounds the information available, and
-Fano's inequality converts it into a bound on identification accuracy that holds
-for any decoder.
-
-```python
-info = sic.capacity_bound(delta, sigma)
-sic.fano_accuracy(info, n_signals)
+```sh
+python experiments/audit_n2_json.py inputs/N2_reference.json --output results/n2_reference
+python experiments/n2_signal_invariance.py inputs/N2_reference.json --output results/n2_reference/signal_invariance.json
 ```
 
-Two caveats. Fano is valid but loose at small class counts: with zero information
-and ten signals it permits 26.8 percent where the truth is 10. Read it as a
-guarantee that no decoder exceeds the value, not as an estimate of what one
-achieves. And for the zero-spread case the invariance argument is exact, so it
-should be preferred over the bound.
+The first performs 24 record-level checks. The second reports ineligibility for
+the distribution test on that one-signal design; it does not prevent the
+single-history audit or establish leakage. No Object Store is required.
 
-## The attackers
+## Changes from version 1
 
-`measure` trains classifiers to identify the signal from each statistic,
-validated on held-out architectures. They are here to **validate the bound**, not
-to establish safety. A zero-spread statistic is safe because there is nothing in
-it to find, not because these particular models failed.
+Version 2.1 preserves the original measurement axes through measure_spreads and
+provides a single-history interface. Reports are dictionaries rather than the
+old InvarianceReport object; code using report.publishable must be changed.
+Gaussian/Fano tools require explicit valid assumptions, not fitted spread alone.
+The synthetic results include a reproducible counterexample to the former
+automatic safety verdict. The original ten-signal/twelve-architecture market
+experiment is not reproduced by this package.
 
-Their other role is as a positive control. If they cannot identify the signal
-even from statistics known to leak, the design is inadequate and no conclusion
-about safety can be drawn from their failure elsewhere.
+The public software manual is in `docs/`. Manuscript text and editorial correspondence are distributed privately and are not included in this repository archive.
+No prospective entry variants are required for the five-case audit or included
+as completed results. Independent specialist review has not been obtained.
+Preparing this archive does not update the remote repository or submit a paper.
 
-## Designing the experiment
+## Provenance and license
 
-The signal set must span genuinely different predictive quality. A design of
-similar strategies understates how much outcome statistics vary and will report
-leaking statistics as safe. We found this the hard way: an earlier design with
-five architectures and fifty points reported five statistics indistinguishable at
-exactly chance, three of which leak badly under a larger design.
-
-Include a random-entry rule with no edge and, if you can construct one, an oracle
-with a large edge. They bracket the range.
-
-## Scope
-
-This measures disclosure of *summary statistics*. A counterparty holding a full
-trade record, with instruments and dates, has considerably more to work with; a
-statistic being safe to publish does not make a track record safe to hand over.
-
-Reading barrier geometry in units of risk requires the strategy to size positions
-by risk. Where sizing is a fixed fraction of the portfolio, only a
-dispersion-normalised reading is available and absolute levels are not
-identifiable.
-
-Signal invariance protects the signal. It says nothing about whether the strategy
-is any good.
-
-## Tests
-
-```bash
-python tests/test_core.py
-```
-
-## Citation
-
-Boutgajouft, S. (2026). Auditing a Black-Box Trading Strategy Without Exposing
-It. Working paper.
-
-## License
-
-GNU Affero General Public License v3 or later. Free for academic and research
-use. Any modified version that is distributed, or run as a networked service,
-must itself be released under the AGPL.
+The core software retains AGPL-3.0-or-later. The supplied case sources and exports
+are reference research inputs; their original attribution and redistribution
+rights have not been independently established by the software license.
+Hashes identify files, not authenticated executions. See `CITATION.cff`.
